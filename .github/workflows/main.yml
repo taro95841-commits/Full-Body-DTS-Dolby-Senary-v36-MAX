@@ -1,4 +1,4 @@
-name: Build Full-Body DTS Dolby Senary v46 MAX APK
+name: Build Full-Body DTS Dolby Senary v47 MAX APK
 
 on:
   push:
@@ -45,7 +45,7 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building Full-Body DTS Dolby Senary v46 MAX in: $PROJECT_DIR"
+        echo "Building Full-Body DTS Dolby Senary v47 MAX in: $PROJECT_DIR"
         cd "$PROJECT_DIR"
         du -sh .
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
@@ -59,12 +59,12 @@ jobs:
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        cp "$APK_PATH" "out_apk/Full-Body DTS Dolby Senary v46 MAX.apk"
+        cp "$APK_PATH" "out_apk/Full-Body DTS Dolby Senary v47 MAX.apk"
         ls -lh out_apk/
 
-    - name: Upload v46 MAX APK Artifact
+    - name: Upload v47 MAX APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: Full-Body-DTS-Dolby-Senary-v46-MAX-APK
+        name: Full-Body-DTS-Dolby-Senary-v47-MAX-APK
         path: out_apk/*.apk
         retention-days: 30
