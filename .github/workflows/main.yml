@@ -1,4 +1,4 @@
-name: Build Full-Body DTS Dolby Senary v47 MAX APK
+name: Build Full-Body DTS Dolby Senary v49 MAX APK (~180MB)
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -36,7 +39,7 @@ jobs:
       with:
         gradle-version: '8.5'
 
-    - name: Verify Extracted Repository (~102MB) & Build Debug APK
+    - name: Verify Extracted Repository (~118MB) & Build Debug APK
       run: |
         SETTINGS_FILE=$(find . -maxdepth 3 -name "settings.gradle" | head -n 1)
         if [ -z "$SETTINGS_FILE" ]; then
@@ -45,13 +48,13 @@ jobs:
           exit 1
         fi
         PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-        echo "Building Full-Body DTS Dolby Senary v47 MAX in: $PROJECT_DIR"
+        echo "Building Full-Body DTS Dolby Senary v49 MAX in: $PROJECT_DIR"
         cd "$PROJECT_DIR"
         du -sh .
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
         gradle assembleDebug --no-daemon --stacktrace
 
-    - name: Collect & Verify Built APK (~160MB Target)
+    - name: Collect, Verify (~180MB Target) & Checksum APK
       run: |
         mkdir -p out_apk
         APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
@@ -59,12 +62,27 @@ jobs:
           echo "ERROR: APK not generated!"
           exit 1
         fi
-        cp "$APK_PATH" "out_apk/Full-Body DTS Dolby Senary v47 MAX.apk"
+        cp "$APK_PATH" "out_apk/Full-Body-DTS-Dolby-Senary-v49-MAX.apk"
+        unzip -t "out_apk/Full-Body-DTS-Dolby-Senary-v49-MAX.apk" > /dev/null
+        sha256sum "out_apk/Full-Body-DTS-Dolby-Senary-v49-MAX.apk" | tee "out_apk/SHA256SUMS.txt"
         ls -lh out_apk/
 
-    - name: Upload v47 MAX APK Artifact
+    - name: Publish Direct Install-Ready ~180MB APK to GitHub Releases
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        TAG="v49.0-build-${{ github.run_number }}"
+        gh release create "$TAG" \
+          "out_apk/Full-Body-DTS-Dolby-Senary-v49-MAX.apk" \
+          "out_apk/SHA256SUMS.txt" \
+          --title "Full-Body DTS Dolby Senary v49 MAX ($TAG)" \
+          --notes "Direct ~180MB install-ready APK by @new200013 (No ZIP extraction needed!)." || true
+
+    - name: Upload v49 MAX APK Artifact (Store Mode)
       uses: actions/upload-artifact@v4
       with:
-        name: Full-Body-DTS-Dolby-Senary-v47-MAX-APK
-        path: out_apk/*.apk
+        name: Full-Body-DTS-Dolby-Senary-v49-MAX-APK
+        path: out_apk/*
+        compression-level: 0
         retention-days: 30
